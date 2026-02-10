@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+#root {
+  max-width: 1440px;
+}
+
+/* DARK MODE DEFAULT */
+:root {
+  --Elements-bg-color: hsl(209, 23%, 22%);
+  --Background-color: hsl(207, 26%, 17%);
+  --Text-color: hsl(0, 100%, 100%);
+}
+
+/* LIGHT MODE */
+.light-mode {
+  --Text-color: hsl(200, 15%, 8%);
+  --Background-color: hsl(0, 0%, 99%);
+  --Elements-bg-color: hsl(0, 100%, 100%);
+}
+
+/* UTILITIES */
+.bg-element {
+  background-color: var(--Elements-bg-color);
+}
+
+.text-color {
+  color: var(--Text-color);
+}
+
+body {
+  background-color: var(--Background-color);
+  min-height: 100vh;
+  transition: 0.3s ease;
+}

@@ -1,0 +1,239 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import "./App.css";
+import HomePage from "./pages/HomePage";
+import CountryDetails from "./pages/CountryDetails";
+import NavBar from "./components/NavBar";
+
+import CountriesData from "./data.json";
+import { useState } from "react";
+
+function App() {
+  const [allCountries] = useState(CountriesData);
+  const [filteredCountries, setFilteredCountries] = useState([]);
+
+  // =======FILTER BY SEARCH=========
+  const filterBySearch = (searched) => {
+    const searchedCountry = allCountries.filter((country) => {
+      return country.name.toLowerCase().includes(searched);
+    });
+    setFilteredCountries(searchedCountry);
+  };
+  // =========FILTER BY REGION=========
+  const filterByRegion = (region) => {
+    const selectedRegion = allCountries.filter((country) => {
+      return country.region === region;
+    });
+    setFilteredCountries(selectedRegion);
+  };
+
+  //======================================================
+  return (
+    <>
+      <BrowserRouter>
+        <NavBar />
+
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <HomePage
+                theWorld={
+                  filteredCountries.length > 0
+                    ? filteredCountries
+                    : allCountries
+                }
+                searchFn={filterBySearch}
+                dropDownFn={filterByRegion}
+              />
+            }
+          />
+          <Route
+            path="/details/:countryName"
+            element={<CountryDetails detailsPerCountry={allCountries} />}
+          />
+        </Routes>
+      </BrowserRouter>
+    </>
+  );
+}
+
+export default App;
+
+
+
+
+
+======================================
+
+
+
+import React, { useState, useEffect } from "react";
+import { IoMoonOutline, IoMoon, IoSunny } from "react-icons/io5";
+import { Link } from "react-router-dom";
+
+const NavBar = () => {
+  const [darkMode, setDarkMode] = useState(() => {
+    return JSON.parse(localStorage.getItem("dark-mode")) || false;
+  });
+  if (darkMode) {
+    document.body.classList.remove("light-mode");
+  } else {
+    document.body.classList.add("light-mode");
+  }
+  //   useEffect(() => {
+  //   if (darkMode) {
+  //     document.body.classList.remove("light-mode");
+  //   } else {
+  //     document.body.classList.add("light-mode");
+  //   }
+
+  //   localStorage.setItem("dark-mode", JSON.stringify(darkMode));
+  // }, [darkMode]);
+
+  const themeIcon = darkMode ? <IoSunny /> : <IoMoon />;
+
+  return (
+    <div className="bg-element text-color flex justify-between items-center shadow-md px-20 py-8">
+      <Link to="/">
+        <h2 className="font-semibold text-[22px] decoration-none">
+          Where in the world?
+        </h2>
+      </Link>
+      <div
+        onClick={() => {
+          document.body.classList.toggle("light-mode");
+          setDarkMode(!darkMode);
+          if (document.body.classList.contains("light-mode")) {
+            localStorage.setItem("dark-mode", JSON.stringify(false));
+          } else {
+            localStorage.setItem("dark-mode", JSON.stringify(true));
+          }
+        }}
+        //  onClick={() => setDarkMode(prev => !prev)}
+        className="flex gap-2 items-center cursor-pointer"
+      >
+        {themeIcon}
+        <p className="font-semibold text-[16px]">
+          {darkMode ? "Light Mode" : "Dark Mode"}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default NavBar;
+
+
+
+
+=======================
+
+
+import React from "react";
+import { Link } from "react-router-dom";
+
+const Countries = ({ allCountries }) => {
+  return (
+    <div className="grid grid-cols-4 gap-15 px-20 py-12.5 bg-body ">
+      {/* Card */}
+      {allCountries.map((country) => {
+        return (
+          <Link
+            to={`/details/${encodeURIComponent(country.name)}`}
+            key={country.name}
+            state={{ country }}
+            className="bg-element"
+          >
+            <img
+              src={country.flags.png}
+              alt=""
+              className="w-68.75 h-45.75 rounded-t-md"
+            />
+            <div className="text-color px-4.25 pt-6.25 pb-8.25 flex flex-col gap-3.25 items-start">
+              <h3 className="text-[18px] font-semibold">{country.name}</h3>
+
+              <div className="text-[14px]">
+                <p>Population: {country.population.toLocaleString()}</p>
+                <p>Region: {country.region} </p>
+                <p>Capital: {country.capital} </p>
+              </div>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  );
+};
+
+export default Countries;
+
+
+
+===================
+
+
+import React from "react";
+import { FaArrowLeftLong } from "react-icons/fa6";
+import { useNavigate } from "react-router-dom";
+
+const EachCountry = ({ details }) => {
+  const navigate = useNavigate();
+  const borders = details.borders
+    ? details.borders.map((border) => {
+        return <p className="bg-element px-6 py-2 shadow-md">{border}</p>;
+      })
+    : "No Border Countries";
+
+  const currencies = details?.currencies
+    ? details.currencies[0].name
+    : "No Currencies";
+
+  return (
+    <div className="px-20 pb-50 text-color">
+      <div
+        onClick={() => {
+          navigate("/");
+          window.location.reload();
+        }}
+        className="bg-element my-17.5 shadow-md w-30 flex items-center justify-between py-2 px-6 rounded-md cursor-pointer"
+      >
+        <FaArrowLeftLong />
+        <p className="text-[16px]">Back</p>
+      </div>
+
+      {/* ====================== */}
+      <div className="mt-16 flex w-full gap-37.5 items-center">
+        <img src={details.flags.png} alt="" className="w-137.5 h-91.5" />
+
+        <div className="flex flex-col gap-10 w-full items-start text-start ">
+          <h2 className="text-[24px] font-extrabold">{details.name}</h2>
+
+          <div className="flex items-start gap-10 w-full justify-between">
+            <div className="flex flex-col items-start gap-2.5 text-[16px]">
+              <p>Native Name: {details.nativeName}</p>
+              <p>Population: {details.population.toLocaleString()} </p>
+              <p>Region: {details.region} </p>
+              <p>Sub Region: {details.subregion} </p>
+              <p>Capital: {details.capital} </p>
+            </div>
+
+            <div className="flex flex-col items-start gap-2.5 text-[16px]">
+              <p>Top Level Domain: {details.topLevelDomain} </p>
+              <p>Currencies: {currencies} </p>
+              <p>
+                Languages: {details.languages?.map((l) => l.name).join(", ")}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 flex items-center gap-2 text-[16px]">
+            <p>Border Countries:</p>
+            <div className="grid grid-cols-4 gap-4 items-center">{borders}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default EachCountry;
